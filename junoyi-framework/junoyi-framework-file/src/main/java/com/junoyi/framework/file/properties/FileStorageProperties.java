@@ -34,6 +34,11 @@ public class FileStorageProperties {
     private AliyunOssConfig aliyunOss = new AliyunOssConfig();
 
     /**
+     * 腾讯云 COS 配置
+     */
+    private TencentCosConfig tencentCos = new TencentCosConfig();
+
+    /**
      * MinIO配置
      */
     private MinioConfig minio = new MinioConfig();
@@ -87,6 +92,21 @@ public class FileStorageProperties {
         /**
          * 自定义域名
          */
+        private String customDomain;
+    }
+
+    /**
+     * 腾讯云 COS 存储桶配置
+     */
+    @Data
+    public static class TencentCosConfig {
+        private String secretId;
+        private String secretKey;
+        /** 地域简称，例如 ap-guangzhou。 */
+        private String region;
+        /** 完整 Bucket 名称，包含 AppId，例如 example-1250000000。 */
+        private String bucketName;
+        /** 可选的文件访问域名，包含 http:// 或 https://。 */
         private String customDomain;
     }
 
