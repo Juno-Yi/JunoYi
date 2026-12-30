@@ -19,6 +19,7 @@ import com.junoyi.system.domain.vo.UserInfoVO;
 import com.junoyi.system.service.ISysAuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -44,6 +45,9 @@ public class SysAuthController extends BaseController {
     @Autowired(required = false)
     private final CaptchaHelper captchaHelper;
 
+    @Value("${junoyi.captcha.enable:true}")
+    private boolean captchaEnabled;
+
     /**
      * 用户登录接口
      * 处理用户登录请求，验证用户身份并返回认证结果
@@ -54,7 +58,11 @@ public class SysAuthController extends BaseController {
     @PostMapping("/login")
     public R<AuthVO> login(@RequestBody LoginDTO loginDTO) {
         // 验证码校验（仅在验证码功能启用时）
-        if (captchaHelper != null && !StringUtils.isBlank(loginDTO.getCaptchaId())) {
+        if (captchaEnabled) {
+            if (captchaHelper == null)
+                throw new IllegalStateException("验证码已启用，但验证服务不可用");
+            if (StringUtils.isBlank(loginDTO.getCaptchaId()))
+                throw new CaptchaInvalidException("验证码标识不能为空");
             if (StringUtils.isBlank(loginDTO.getCode()))
                 throw new CaptchaInvalidException("验证码不能为空");
             // 验证码验证（validate 返回 false 表示验证失败）
