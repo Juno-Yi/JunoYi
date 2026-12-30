@@ -371,13 +371,6 @@ junoyi:
       - /system/info/**
       - /captcha/**
       - /auth/captcha/config
-      # API 文档相关路径
-      - /doc.html
-      - /swagger-ui.html
-      - /swagger-ui/**
-      - /v3/api-docs/**
-      - /webjars/**
-      - /favicon.ico
       # 资源文件地址
       - /files/**
     # 登录机制
@@ -450,6 +443,13 @@ junoyi:
         displayName: 示例模块
         pathsToMatch:
           - /demo/**
+
+# 自定义 junoyi.api-doc 开关只控制项目内的分组 Bean；同时关闭 Springdoc 自动注册的端点。
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 
 # Spring Boot服务器配置
 server:
