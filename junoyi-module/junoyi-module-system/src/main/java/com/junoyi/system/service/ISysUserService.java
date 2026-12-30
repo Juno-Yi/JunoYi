@@ -5,11 +5,7 @@ import com.junoyi.framework.core.domain.page.PageResult;
 import com.junoyi.system.domain.dto.SysUserDTO;
 import com.junoyi.system.domain.dto.SysUserQueryDTO;
 import com.junoyi.system.domain.po.SysUser;
-import com.junoyi.system.domain.vo.SysPermGroupVO;
-import com.junoyi.system.domain.vo.SysDeptVO;
-import com.junoyi.system.domain.vo.SysRoleVO;
-import com.junoyi.system.domain.vo.SysUserPermVO;
-import com.junoyi.system.domain.vo.SysUserVO;
+import com.junoyi.system.domain.vo.*;
 
 import java.util.List;
 
@@ -34,8 +30,7 @@ public interface ISysUserService {
      * @param nickName 用户昵称
      * @return 用户下拉选项列表
      */
-    List<SysUserVO> getUserOptions(String nickName);
-
+    List<SysUserOptionsVO> getUserOptions(String nickName);
 
     /**
      * 添加用户

@@ -9,9 +9,9 @@ import com.junoyi.framework.event.core.EventBus;
 import com.junoyi.framework.json.utils.JsonUtils;
 import com.junoyi.framework.security.utils.PasswordUtils;
 import com.junoyi.framework.security.utils.SecurityUtils;
-import com.junoyi.system.convert.SysDeptConverter;
 import com.junoyi.system.api.SysDictApi;
 import com.junoyi.system.constant.DictTypeConstants;
+import com.junoyi.system.convert.SysDeptConverter;
 import com.junoyi.system.convert.SysPermGroupConverter;
 import com.junoyi.system.convert.SysRoleConverter;
 import com.junoyi.system.convert.SysUserConverter;
@@ -25,12 +25,7 @@ import com.junoyi.system.domain.po.SysUserDept;
 import com.junoyi.system.domain.po.SysUserGroup;
 import com.junoyi.system.domain.po.SysUserPerm;
 import com.junoyi.system.domain.po.SysUserRole;
-import com.junoyi.system.domain.vo.SysDeptVO;
-import com.junoyi.system.domain.vo.SysDictDataVO;
-import com.junoyi.system.domain.vo.SysPermGroupVO;
-import com.junoyi.system.domain.vo.SysRoleVO;
-import com.junoyi.system.domain.vo.SysUserPermVO;
-import com.junoyi.system.domain.vo.SysUserVO;
+import com.junoyi.system.domain.vo.*;
 import com.junoyi.system.enums.SysUserStatus;
 import com.junoyi.system.event.PermissionChangedEvent;
 import com.junoyi.system.event.UserOperationEvent;
@@ -53,7 +48,6 @@ import org.springframework.util.StringUtils;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -114,20 +108,16 @@ public class SysUserServiceImpl implements ISysUserService {
         List<SysUserVO> userVOList = SysUserConverter.toVoList(resultPage.getRecords());
 
         // 使用字典API翻译性别和状态标签，并获取标签类型（颜色）
-        var dictItems = sysDictApi.getDictItemMaps(List.of(
-                DictTypeConstants.SYS_USER_SEX, DictTypeConstants.SYS_USER_STATUS));
-        var sexItems = dictItems.getOrDefault(DictTypeConstants.SYS_USER_SEX, Map.of());
-        var statusItems = dictItems.getOrDefault(DictTypeConstants.SYS_USER_STATUS, Map.of());
         for (SysUserVO userVO : userVOList) {
             if (userVO.getSex() != null) {
-                SysDictDataVO sexDict = sexItems.get(userVO.getSex());
+                SysDictDataVO sexDict = sysDictApi.getDictItem(DictTypeConstants.SYS_USER_SEX, userVO.getSex());
                 if (sexDict != null) {
                     userVO.setSexLabel(sexDict.getDictLabel());
                     userVO.setSexType(sexDict.getListClass());
                 }
             }
             if (userVO.getStatus() != null) {
-                SysDictDataVO statusDict = statusItems.get(String.valueOf(userVO.getStatus()));
+                SysDictDataVO statusDict = sysDictApi.getDictItem(DictTypeConstants.SYS_USER_STATUS, String.valueOf(userVO.getStatus()));
                 if (statusDict != null) {
                     userVO.setStatusLabel(statusDict.getDictLabel());
                     userVO.setStatusType(statusDict.getListClass());
@@ -150,16 +140,18 @@ public class SysUserServiceImpl implements ISysUserService {
      * @return 用户下拉选项列表
      */
     @Override
-    public List<SysUserVO> getUserOptions(String nickName) {
+    public List<SysUserOptionsVO> getUserOptions(String nickName) {
         LambdaQueryWrapper<SysUser> wrapper = new LambdaQueryWrapper<>();
-        wrapper.like(StringUtils.hasText(nickName), SysUser::getNickName, nickName)
+        wrapper.select(SysUser::getUserId, SysUser::getUserName,
+                        SysUser::getNickName, SysUser::getAvatar)
+                .like(StringUtils.hasText(nickName), SysUser::getNickName, nickName)
                 .eq(SysUser::isDelFlag, false)
                 .eq(SysUser::getStatus, SysUserStatus.NORMAL.getCode())
                 .ne(SysUser::getUserId, 1L)
                 .orderByAsc(SysUser::getUserId);
 
         List<SysUser> userList = sysUserMapper.selectList(wrapper);
-        return SysUserConverter.toVoList(userList);
+        return SysUserConverter.toOptionsList(userList);
     }
 
     /**

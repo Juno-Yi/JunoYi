@@ -2,6 +2,7 @@ package com.junoyi.system.convert;
 
 import com.junoyi.system.domain.dto.SysUserDTO;
 import com.junoyi.system.domain.po.SysUser;
+import com.junoyi.system.domain.vo.SysUserOptionsVO;
 import com.junoyi.system.domain.vo.SysUserVO;
 
 import java.util.Collections;
@@ -146,6 +147,21 @@ public final class SysUserConverter {
             return Collections.emptyList();
         }
         return entityList.stream().map(SysUserConverter::toVo).collect(Collectors.toList());
+    }
+
+    /** 将用户查询结果转换为最小化的选择器数据。 */
+    public static List<SysUserOptionsVO> toOptionsList(List<SysUser> entityList) {
+        if (entityList == null || entityList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return entityList.stream().map(entity -> {
+            SysUserOptionsVO option = new SysUserOptionsVO();
+            option.setUserId(entity.getUserId());
+            option.setUserName(entity.getUserName());
+            option.setNickName(entity.getNickName());
+            option.setAvatar(entity.getAvatar());
+            return option;
+        }).collect(Collectors.toList());
     }
 
     /**

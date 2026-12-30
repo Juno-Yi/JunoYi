@@ -5,18 +5,13 @@ import com.junoyi.framework.core.domain.page.PageResult;
 import com.junoyi.framework.log.core.JunoYiLog;
 import com.junoyi.framework.log.core.JunoYiLogFactory;
 import com.junoyi.framework.permission.annotation.Permission;
-import com.junoyi.framework.permission.enums.Logical;
 import com.junoyi.framework.security.annotation.PlatformScope;
 import com.junoyi.framework.security.enums.PlatformType;
 import com.junoyi.framework.web.domain.BaseController;
 import com.junoyi.system.domain.dto.ResetPasswordDTO;
 import com.junoyi.system.domain.dto.SysUserDTO;
 import com.junoyi.system.domain.dto.SysUserQueryDTO;
-import com.junoyi.system.domain.vo.SysDeptVO;
-import com.junoyi.system.domain.vo.SysPermGroupVO;
-import com.junoyi.system.domain.vo.SysRoleVO;
-import com.junoyi.system.domain.vo.SysUserPermVO;
-import com.junoyi.system.domain.vo.SysUserVO;
+import com.junoyi.system.domain.vo.*;
 import com.junoyi.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -54,7 +49,7 @@ public class SysUserController extends BaseController {
      */
     @GetMapping("/options")
     @PlatformScope(PlatformType.ADMIN_WEB)
-    public R<List<SysUserVO>> getUserOptions(@RequestParam(value = "nickName", required = false) String nickName){
+    public R<List<SysUserOptionsVO>> getUserOptions(@RequestParam(value = "nickName", required = false) String nickName){
         return R.ok(sysUserService.getUserOptions(nickName));
     }
 
